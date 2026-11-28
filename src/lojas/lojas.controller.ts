@@ -24,7 +24,6 @@ import { memoryStorage } from 'multer';
 const DEZ_MB = 10 * 1024 * 1024;
 const DOIS_MB = 2 * 1024 * 1024;
 
-// Recebe o arquivo em memória; o conteúdo real é validado no service.
 function interceptarArquivo(campo: string, limite: number) {
   return FileInterceptor(campo, {
     storage: memoryStorage(),
@@ -43,7 +42,7 @@ function validarArquivo(limite: number) {
 
 @Controller('lojas')
 export class LojasController {
-  constructor(private readonly lojasService: LojasService) { }
+  constructor(private readonly lojasService: LojasService) {}
 
   @Post()
   create(
@@ -52,7 +51,6 @@ export class LojasController {
   ) {
     return this.lojasService.create(createLojaDto, user.sub);
   }
-
 
   @Post(':id/imagens/banner')
   @UseInterceptors(interceptarArquivo('banner', DEZ_MB))
@@ -74,7 +72,6 @@ export class LojasController {
     return this.lojasService.adicionarFotoPerfil(id, user.sub, arquivo);
   }
 
-  // Recebe SVG ou raster permitido, valida e publica somente a versão WebP.
   @Post(':id/imagens/logo')
   @UseInterceptors(interceptarArquivo('logo', DOIS_MB))
   adicionarLogo(
@@ -85,12 +82,12 @@ export class LojasController {
     return this.lojasService.adicionarLogo(id, user.sub, arquivo);
   }
 
-  // Visualização pública das lojas (sem login)
   @Public()
   @Get()
   findAll() {
     return this.lojasService.findAll();
   }
+
   @Get('me')
   findMine(@CurrentUser() user: UserPayload) {
     return this.lojasService.findByUser(user.sub);

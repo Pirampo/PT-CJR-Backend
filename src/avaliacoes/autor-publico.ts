@@ -5,7 +5,6 @@ export type AutorAvaliacao = {
   foto_perfil_url: string | null;
 };
 
-// Mantém a mesma proteção dos perfis públicos para usernames legados privados.
 export function autorPublico(autor: AutorAvaliacao) {
   return {
     id: autor.id,

@@ -1,16 +1,4 @@
-// Validação estrutural e restritiva de logos SVG.
-//
-// Em vez de procurar padrões perigosos (lista negra), este módulo faz uma
-// análise sintática estrita do XML e só aceita um subconjunto pequeno e
-// passivo do SVG (lista permitida de elementos, atributos e referências).
-// Qualquer construção fora desse subconjunto é rejeitada:
-//   - DOCTYPE / ENTITY (XXE), CDATA e instruções de processamento;
-//   - elementos ativos ou que carregam conteúdo externo (script,
-//     foreignObject, image, animate, etc.) e elementos de outros namespaces;
-//   - atributos de evento (on*) e qualquer atributo desconhecido;
-//   - referências que não sejam âncoras locais (#id).
-//
-// O SVG validado nunca é publicado: o serviço o converte para WebP.
+// Valida logos SVG por lista permitida; depois o SVG é convertido para WebP.
 
 export class SvgInvalidoError extends Error {}
 
@@ -174,9 +162,6 @@ function decodificarEntidades(texto: string): string {
   });
 }
 
-// Garante que qualquer url(...) presente em CSS ou atributos aponte apenas
-// para um elemento local (#id) e que não existam construções que carreguem
-// recursos ou executem código.
 function validarCss(valor: string, estiloCompleto = false) {
   const normalizado = valor.toLowerCase();
 
@@ -201,9 +186,6 @@ function validarCss(valor: string, estiloCompleto = false) {
     }
   }
 
-  // CSS de logos só precisa de referências locais e funções de cor.
-  // Rejeita também image-set(), var(), src() e funções desconhecidas,
-  // que não são cobertas pela procura exclusiva de url().
   if (estiloCompleto) {
     const semUrls = normalizado.replace(/url\([^)]*\)/g, '');
     for (const chamada of semUrls.matchAll(/([^\s:;,{}()]+)\s*\(/g)) {
@@ -299,10 +281,6 @@ function validarTag(tag: Tag, raiz: boolean) {
   }
 }
 
-/**
- * Valida estruturalmente um SVG. Lança SvgInvalidoError com uma mensagem
- * compreensível quando o conteúdo não pertence ao subconjunto permitido.
- */
 export function validarSvgSeguro(buffer: Buffer): void {
   let xml: string;
 
@@ -312,7 +290,6 @@ export function validarSvgSeguro(buffer: Buffer): void {
     falhar('O SVG deve estar codificado em UTF-8.');
   }
 
-  // Remove BOM e a declaração XML opcional (somente no início do arquivo).
   xml = xml.replace(/^﻿/, '');
   if (/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffe\uffff]/.test(xml)) {
     falhar('O SVG contém caracteres XML inválidos.');
@@ -356,8 +333,7 @@ export function validarSvgSeguro(buffer: Buffer): void {
 
     // Comentários são permitidos e ignorados.
     if (xml.startsWith('<!--', inicioTag)) {
-      // Não deixa comentários XML fragmentarem tokens CSS entre trechos
-      // validados separadamente (por exemplo, @im<!-- -->port).
+      // evita que comentários quebrem a validação do CSS (ex.: @im<!-- -->port)
       if (pilha[pilha.length - 1] === 'style') {
         falhar('Comentários XML não são permitidos dentro de estilos.');
       }
@@ -373,7 +349,6 @@ export function validarSvgSeguro(buffer: Buffer): void {
       continue;
     }
 
-    // DOCTYPE, ENTITY, CDATA e instruções de processamento não são aceitos.
     if (xml.startsWith('<!', inicioTag) || xml.startsWith('<?', inicioTag)) {
       falhar(
         'O SVG contém declarações não permitidas (DOCTYPE, ENTITY, CDATA ou instruções de processamento).',

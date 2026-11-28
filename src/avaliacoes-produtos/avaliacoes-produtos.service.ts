@@ -11,23 +11,18 @@ import { PrismaService } from '../prisma/prisma.service.js';
 import { CreateAvaliacoesProdutoDto } from './dto/create-avaliacoes-produto.dto.js';
 import { UpdateAvaliacoesProdutoDto } from './dto/update-avaliacoes-produto.dto.js';
 
-// Filtros opcionais da listagem (vêm da query string, ex.: ?produto_id=1)
 export interface FiltroAvaliacoesProdutos {
   produto_id?: number;
   usuario_id?: number;
 }
 
-// Dados do autor que acompanham cada avaliação, para as telas mostrarem nome e foto.
-// Nunca inclui email nem senha.
-// No schema, a relação com o usuário em Avaliacoes_Produtos se chama "avaliacao_produto".
+// no schema a relação com o usuário se chama "avaliacao_produto"
 const AUTOR = {
   avaliacao_produto: {
     select: { id: true, nome: true, username: true, foto_perfil_url: true },
   },
 } as const;
 
-// Devolve o autor no campo "usuario", igual às avaliações de loja,
-// em vez do nome confuso que a relação tem no schema.
 function comAutor<
   Autor extends AutorAvaliacao,
   Avaliacao extends { avaliacao_produto: Autor },
@@ -54,15 +49,13 @@ export class AvaliacoesProdutosService {
         produto_id: dto.produto_id,
         nota: dto.nota,
         comentario: dto.comentario,
-        usuario_id: usuarioId, // sempre o usuário do token, nunca o que vier no corpo
+        usuario_id: usuarioId,
       },
       include: AUTOR,
     });
     return comAutor(avaliacao);
   }
 
-  // Sem filtro devolve todas. Com produto_id, só as daquele produto; com usuario_id, só as daquele autor.
-  // As mais recentes vêm primeiro.
   async findAll(filtros: FiltroAvaliacoesProdutos = {}) {
     const avaliacoes = await this.prisma.avaliacoes_Produtos.findMany({
       where: {
@@ -95,7 +88,6 @@ export class AvaliacoesProdutosService {
       );
     }
 
-    // produto_id não entra: uma avaliação não muda de produto
     const atualizada = await this.prisma.avaliacoes_Produtos.update({
       where: { id },
       data: { nota: dto.nota, comentario: dto.comentario },

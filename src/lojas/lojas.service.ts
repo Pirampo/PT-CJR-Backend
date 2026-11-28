@@ -14,16 +14,12 @@ import { access, mkdir, unlink, writeFile } from 'node:fs/promises';
 import { join, resolve, sep } from 'node:path';
 import { SvgInvalidoError, validarSvgSeguro } from './svg-seguro.js';
 
-// Colunas de imagem que só podem ser preenchidas pelos endpoints de upload.
 type CampoImagem = 'banner_url' | 'foto_perfil_url' | 'logo_url';
 const CAMPOS_URL_IMAGEM = ['logo_url', 'banner_url', 'sticker_url'] as const;
 
 const LIMITE_IMAGEM = 10 * 1024 * 1024;
 const LIMITE_LOGO = 2 * 1024 * 1024;
 
-// Só encaminha candidatos raster ao decodificador antes da validação SVG.
-// A assinatura não basta para aceitar: abrirImagemRaster verifica o formato
-// real e a conversão abaixo exige que o conteúdo possa ser decodificado.
 function temAssinaturaRaster(buffer: Buffer) {
   return (
     buffer.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])) ||
@@ -55,8 +51,6 @@ export class LojasService {
   constructor(private readonly prisma: PrismaService) { }
 
   create(createLojaDto: CreateLojaDto, usuarioId: number) {
-    // As imagens são enviadas pelos endpoints /lojas/:id/imagens/*,
-    // que validam e convertem os arquivos. URLs livres não são aceitas.
     for (const campo of CAMPOS_URL_IMAGEM) {
       if (createLojaDto[campo]) {
         throw new BadRequestException(
@@ -74,15 +68,10 @@ export class LojasService {
     });
   }
   async findByUser(userId: number) {
-    // sem lojas, devolve uma lista vazia: a tela decide o que mostrar
     return this.prisma.lojas.findMany({
       where: { usuario_id: userId },
     });
   }
-
-  // ---------------------------------------------------------------------
-  // Upload de imagens
-  // ---------------------------------------------------------------------
 
   private async buscarLojaDoUsuario(lojaId: number, usuarioId: number) {
     const loja = await this.prisma.lojas.findUnique({
@@ -120,8 +109,6 @@ export class LojasService {
     return arquivo;
   }
 
-  // Lê o conteúdo real do arquivo (não confia na extensão ou no MIME)
-  // e garante que seja JPG, PNG ou WebP.
   private async abrirImagemRaster(buffer: Buffer): Promise<Sharp> {
     let imagem: Sharp;
     let metadados: Metadata;
@@ -143,8 +130,6 @@ export class LojasService {
     return imagem;
   }
 
-  // Caminho local de uma URL pública desta loja, ou null se a URL não
-  // pertencer à pasta de uploads da loja.
   private caminhoLocalDaLoja(lojaId: number, url: string | null) {
     if (!url) return null;
 
@@ -162,8 +147,6 @@ export class LojasService {
     return caminho.startsWith(pasta + sep) ? caminho : null;
   }
 
-  // Grava o arquivo convertido, atualiza a coluna e remove a imagem
-  // anterior somente depois que o banco foi atualizado com sucesso.
   private async salvarImagemLoja(
     lojaId: number,
     campo: CampoImagem,
@@ -188,7 +171,6 @@ export class LojasService {
         data: { [campo]: url },
       });
     } catch (erro) {
-      // Evita deixar arquivo novo sem referência no banco
       await unlink(caminhoArquivo).catch(() => undefined);
       throw erro;
     }
@@ -275,8 +257,6 @@ export class LojasService {
 
     const raster = temAssinaturaRaster(recebido.buffer);
 
-    // SVG é validado antes de qualquer processamento pelo renderizador,
-    // mesmo se tiver extensão ou MIME de PNG/JPEG/WebP.
     if (!raster) {
       try {
         validarSvgSeguro(recebido.buffer);
@@ -288,7 +268,6 @@ export class LojasService {
       }
     }
 
-    // Todos os formatos são publicados como WebP, sem servir o original.
     let conteudo: Buffer;
 
     try {
@@ -316,10 +295,6 @@ export class LojasService {
     return this.salvarImagemLoja(lojaId, 'logo_url', conteudo, loja.logo_url);
   }
 
-  // ---------------------------------------------------------------------
-  // Consultas públicas
-  // ---------------------------------------------------------------------
-
   findAll() {
     return this.prisma.lojas.findMany({
       include: {
@@ -333,7 +308,6 @@ export class LojasService {
       where: { id },
       include: {
         categoria: { select: { id: true, nome: true } },
-        // Dados públicos do proprietário (sem e-mail ou senha)
         usuario: {
           select: {
             id: true,
@@ -383,14 +357,6 @@ export class LojasService {
     };
   }
 
-  // ---------------------------------------------------------------------
-  // Edição e exclusão
-  // ---------------------------------------------------------------------
-
-  // Campos de imagem no PATCH só são aceitos quando:
-  //   (a) repetem o valor atual (clientes que reenviam o objeto inteiro); ou
-  //   (b) apontam para um arquivo já existente em uploads/lojas/<id>/.
-  // Qualquer outro valor (URL externa, javascript:, etc.) gera 400.
   private async validarCamposImagemNoUpdate(
     loja: { id: number } & Record<(typeof CAMPOS_URL_IMAGEM)[number], string | null>,
     dto: UpdateLojaDto,

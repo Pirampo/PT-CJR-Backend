@@ -1,5 +1,3 @@
-// Opcional: exige um PostgreSQL descartável, separado do DATABASE_URL.
-// Nenhuma limpeza de banco, migration ou exclusão de registros é executada.
 import { randomBytes } from 'node:crypto';
 import {
   mkdtemp,
@@ -65,7 +63,6 @@ describe.skipIf(!process.env.DEMO_TEST_DATABASE_URL)(
         BACKEND_PUBLIC_URL: 'http://localhost:3101',
       });
       prisma = criarClienteDemo(config);
-      // Impede que o teste seja usado para esvaziar ou reaproveitar uma base.
       if ((await prisma.usuarios.count()) || (await prisma.lojas.count()))
         throw new Error('O teste exige banco isolado com schema e sem dados.');
       raizTeste = await mkdtemp(join(tmpdir(), 'stockio-seed-uploads-'));
@@ -197,7 +194,7 @@ describe.skipIf(!process.env.DEMO_TEST_DATABASE_URL)(
       });
       expect(segundo).toEqual({ ...resultado, criado: false });
       expect(await estado()).toBe(antes);
-      expect(await prisma.usuarios.count()).toBe(7); // Um independente + seis fictícios.
+      expect(await prisma.usuarios.count()).toBe(7);
     });
 
     it('senha divergente é conflito e não redefine credenciais', async () => {
@@ -260,7 +257,7 @@ describe.skipIf(!process.env.DEMO_TEST_DATABASE_URL)(
         new URL(imagem.url_imagem).pathname.slice('/uploads/'.length),
       );
       const original = await readFile(caminho);
-      await unlink(caminho); // Somente arquivo gerado dentro do teste isolado.
+      await unlink(caminho);
       const antes = await estado();
       await executarDemo({ prisma, config, dados, uploadsRoot });
       expect(await readFile(caminho)).toEqual(original);
@@ -280,7 +277,7 @@ describe.skipIf(!process.env.DEMO_TEST_DATABASE_URL)(
         a.usuario.username = `rollback_${i}`;
         a.usuario.email = `rollback_${i}@example.test`;
       });
-      copia.produtos[7].nome = 'X'.repeat(300); // PostgreSQL rejeita varchar(255).
+      copia.produtos[7].nome = 'X'.repeat(300);
       await expect(
         executarDemo({
           prisma,

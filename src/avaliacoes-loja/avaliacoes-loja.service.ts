@@ -11,14 +11,11 @@ import { PrismaService } from '../prisma/prisma.service.js';
 import { CreateAvaliacoesLojaDto } from './dto/create-avaliacoes-loja.dto.js';
 import { UpdateAvaliacoesLojaDto } from './dto/update-avaliacoes-loja.dto.js';
 
-// Filtros opcionais da listagem (vêm da query string, ex.: ?loja_id=1)
 export interface FiltroAvaliacoesLoja {
   loja_id?: number;
   usuario_id?: number;
 }
 
-// Dados do autor que acompanham cada avaliação, para as telas mostrarem nome e foto.
-// Nunca inclui email nem senha.
 const AUTOR = {
   select: { id: true, nome: true, username: true, foto_perfil_url: true },
 } as const;
@@ -46,15 +43,13 @@ export class AvaliacoesLojaService {
         loja_id: dto.loja_id,
         nota: dto.nota,
         comentario: dto.comentario,
-        usuario_id: usuarioId, // sempre o usuário do token, nunca o que vier no corpo
+        usuario_id: usuarioId,
       },
       include: { usuario: AUTOR },
     });
     return comAutor(criada);
   }
 
-  // Sem filtro devolve todas. Com loja_id, só as daquela loja; com usuario_id, só as daquele autor.
-  // As mais recentes vêm primeiro.
   async findAll(filtros: FiltroAvaliacoesLoja = {}) {
     const avaliacoes = await this.prisma.avaliacoes_Loja.findMany({
       where: {
@@ -87,7 +82,6 @@ export class AvaliacoesLojaService {
       );
     }
 
-    // loja_id não entra: uma avaliação não muda de loja
     const atualizada = await this.prisma.avaliacoes_Loja.update({
       where: { id },
       data: { nota: dto.nota, comentario: dto.comentario },

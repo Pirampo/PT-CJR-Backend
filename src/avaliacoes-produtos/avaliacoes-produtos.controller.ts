@@ -30,9 +30,6 @@ export class AvaliacoesProdutosController {
     return this.avaliacoesProdutosService.create(user.sub, dto);
   }
 
-  // GET /avaliacoes-produtos               -> todas
-  // GET /avaliacoes-produtos?produto_id=1  -> só as do produto 1
-  // GET /avaliacoes-produtos?usuario_id=2  -> só as escritas pelo usuário 2
   @Public()
   @Get()
   findAll(

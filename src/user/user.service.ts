@@ -83,25 +83,13 @@ export class UserService {
     });
   }
 
-  async findAll() {
-    return await this.prisma.usuarios.findMany({
-      select: {
-        id: true,
-        email: true,
-        nome: true,
-        createdAt: true,
-        updatedAt: true,
-      },
-    });
-  }
-
   async findOne(id: number) {
     const user = await this.prisma.usuarios.findUnique({
       where: { id },
       select: {
         id: true,
-        email: true,
         nome: true,
+        email: true,
         username: true,
         foto_perfil_url: true,
         createdAt: true,
@@ -116,7 +104,6 @@ export class UserService {
     return user;
   }
 
-  // Dados públicos do usuário: não inclui e-mail nem senha.
   async findPublicProfile(id: number) {
     const user = await this.prisma.usuarios.findUnique({
       where: { id },
@@ -145,8 +132,6 @@ export class UserService {
 
     return {
       ...user,
-      // Apenas identificadores simples são públicos. Dados legados com
-      // formato de e-mail permanecem privados, sem alterar o banco.
       username: /^[A-Za-z0-9_.-]+$/.test(user.username) ? user.username : null,
     };
   }

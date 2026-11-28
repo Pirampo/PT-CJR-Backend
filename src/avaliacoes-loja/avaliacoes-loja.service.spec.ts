@@ -8,7 +8,6 @@ describe('AvaliacoesLojaService', () => {
   const autor = { id: 2, nome: 'Ana', username: 'ana', foto_perfil_url: null };
   const doBanco = { id: 1, usuario_id: 2, loja_id: 3, nota: 4, usuario: autor };
 
-  // Prisma falso: os testes não tocam no banco de verdade
   const prisma = {
     lojas: { findUnique: vi.fn() },
     avaliacoes_Loja: {

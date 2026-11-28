@@ -1,4 +1,3 @@
-// Integração das rotas das duas branches, sem acesso ao PostgreSQL.
 import { Test } from '@nestjs/testing';
 import { ValidationPipe, type INestApplication } from '@nestjs/common';
 import request from 'supertest';

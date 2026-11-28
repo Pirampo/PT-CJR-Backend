@@ -9,7 +9,6 @@ export const LIMITE_IMAGEM_PRODUTO = 5 * 1024 * 1024;
 
 export async function converterImagem(
   arquivo: Express.Multer.File | undefined,
-  // fotoPerfil só muda o recorte final (quadrado 512x512); os formatos aceitos são os mesmos.
   fotoPerfil = false,
   limite = LIMITE_FOTO,
 ) {
@@ -30,7 +29,6 @@ export async function converterImagem(
     buffer.subarray(0, 4).equals(Buffer.from('RIFF')) &&
     buffer.subarray(8, 12).equals(Buffer.from('WEBP'));
 
-  // SVGs e formatos não permitidos nunca chegam ao decodificador.
   if (!(png || jpeg || webp)) {
     throw new BadRequestException('Envie PNG, JPG, JPEG ou WebP válido.');
   }
@@ -91,8 +89,6 @@ export async function removerArquivo(caminho: string) {
   await unlink(caminho).catch(() => undefined);
 }
 
-// Só remove arquivos locais associados ao produto autorizado, nos formatos
-// legados da dev ou no diretório WebP atual. Nunca utiliza apenas o basename.
 export async function removerImagemProduto(id: number, url: string) {
   let caminho = url;
   if (!url.startsWith('/uploads/')) {

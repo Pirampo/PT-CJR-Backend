@@ -5,7 +5,6 @@ import { AvaliacoesLojaService } from './avaliacoes-loja.service.js';
 describe('AvaliacoesLojaController', () => {
   let controller: AvaliacoesLojaController;
 
-  // Service falso: aqui só interessa o que o controller repassa para ele
   const service = {
     create: vi.fn(),
     findAll: vi.fn(),

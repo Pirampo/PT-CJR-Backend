@@ -29,20 +29,12 @@ export class UserController {
   create(@Body() createUserDto: CreateUserDto) {
     return this.userService.create(createUserDto);
   }
-  
-  @Public()
-  @Get()
-  findAll() {
-    return this.userService.findAll();
-  }
 
   @Get('me')
   findMe(@CurrentUser('sub') currentUserId: number) {
     return this.userService.findOne(currentUserId);
   }
 
-  // Perfil público (sem e-mail), usado na página do proprietário da loja.
-  // Declarada depois de 'me' para não capturar essa rota.
   @Public()
   @Get(':id')
   findPublicProfile(@Param('id', ParseIntPipe) id: number) {

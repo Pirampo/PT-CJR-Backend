@@ -1,4 +1,3 @@
-// Banco exclusivamente em memória; arquivos somente na pasta temporária.
 import { Test } from '@nestjs/testing';
 import { INestApplication, ValidationPipe } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
@@ -66,7 +65,6 @@ describe('Foto do usuário e imagens de produtos (Prisma em memória)', () => {
     configurarUploads(app);
     await app.init();
     const secret = app.get(ConfigService).get<string>('JWT_SECRET');
-    // Tokens apenas deste app de teste, sem conexão com o banco real.
     tokenDono = await app.get(JwtService).signAsync({ sub: DONO }, { secret });
     tokenOutro = await app.get(JwtService).signAsync({ sub: OUTRO }, { secret });
     png = await sharp({ create: { width: 40, height: 20, channels: 4, background: '#6A38F380' } }).png().toBuffer();

@@ -230,7 +230,6 @@ export async function executarDemo({
   try {
     return await prisma.$transaction(
       async (tx) => {
-        // Serializa execuções concorrentes do mesmo seed nesta base.
         await tx.$queryRaw`SELECT 1 AS locked FROM pg_advisory_xact_lock(hashtext('stockio-demo-sabor-da-vila-v1'))`;
         const loja = await tx.lojas.findUnique({
           where: { nome: manifesto.loja },
@@ -270,7 +269,6 @@ export async function executarDemo({
             falhar(
               'A categoria da demonstração foi alterada. Nenhum registro foi sobrescrito.',
             );
-          // Confere todos os registros e arquivos antes de restaurar arquivos ausentes.
           const ausentes = [];
           for (const [i, esperado] of manifesto.produtos.entries()) {
             const ref = registro.produtos[i];
@@ -345,7 +343,6 @@ export async function executarDemo({
           return resumo(loja, registro, false);
         }
 
-        // Sem loja marcada, nenhum usuário preexistente pode ser adotado.
         for (const usuario of [
           manifesto.administrador,
           ...manifesto.avaliacoes.map((a) => a.usuario),
@@ -420,7 +417,6 @@ export async function executarDemo({
           });
         }
         for (const esperado of manifesto.avaliacoes) {
-          // Senha aleatória descartada: não é salva em texto puro ou em arquivo.
           const usuario = await usuarios.create({
             ...esperado.usuario,
             senha: randomBytes(48).toString('base64url'),
@@ -443,7 +439,6 @@ export async function executarDemo({
       { isolationLevel: 'Serializable', timeout: 30_000, maxWait: 10_000 },
     );
   } catch (erro) {
-    // Só remove arquivos criados por esta tentativa; o banco faz rollback.
     await Promise.all(
       arquivosCriados.map((caminho) => unlink(caminho).catch(() => undefined)),
     );
@@ -454,7 +449,7 @@ export async function executarDemo({
 async function main() {
   let prisma;
   try {
-    const config = configurarDemo(); // Valida destino e senha antes de conectar.
+    const config = configurarDemo();
     const dados = await prepararDados();
     prisma = criarClienteDemo(config);
     const resultado = await executarDemo({ prisma, config, dados });

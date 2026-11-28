@@ -1,6 +1,3 @@
-// Testes de autorização e upload de imagens das lojas.
-// O PrismaService é substituído por um mock em memória: nenhum dado é lido
-// ou gravado no PostgreSQL. Os uploads vão para um diretório temporário.
 import { Test, TestingModule } from '@nestjs/testing';
 import { INestApplication, ValidationPipe } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
@@ -101,7 +98,6 @@ describe('Lojas: leitura pública, autorização e upload de imagens (e2e)', () 
       new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true }),
     );
 
-    // Os uploads usam process.cwd(): aponta para a pasta temporária.
     process.chdir(pastaTemporaria);
     configurarUploads(app);
     await app.init();
@@ -117,7 +113,6 @@ describe('Lojas: leitura pública, autorização e upload de imagens (e2e)', () 
   });
 
   beforeEach(async () => {
-    // Cada cenário começa sem arquivos deixados pelos outros uploads.
     await rm(join(pastaTemporaria, 'uploads'), { recursive: true, force: true });
     usuarioDono = { id: DONO, nome: 'Dono Teste', username: 'dono', email: 'dono@teste.com', foto_perfil_url: null, lojas: [] };
     prismaMock.usuarios.update.mockClear();
@@ -322,7 +317,6 @@ describe('Lojas: leitura pública, autorização e upload de imagens (e2e)', () 
       expect((await sharp(arquivoPublico.body as Buffer).metadata()).format).toBe('webp');
     }
 
-    // A logo publicada é WebP; nenhum SVG fica na pasta pública.
     const arquivos = await readdir(join(pastaTemporaria, 'uploads', 'lojas', '11'));
     expect(arquivos).toHaveLength(3);
     expect(arquivos.every((nome) => nome.endsWith('.webp'))).toBe(true);

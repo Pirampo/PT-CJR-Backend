@@ -6,7 +6,6 @@ import { PrismaService } from '../prisma/prisma.service.js';
 describe('AvaliacoesProdutosService', () => {
   let service: AvaliacoesProdutosService;
 
-  // Prisma falso: os testes não tocam no banco de verdade
   const prisma = {
     produtos: { findUnique: vi.fn() },
     avaliacoes_Produtos: {
@@ -18,7 +17,6 @@ describe('AvaliacoesProdutosService', () => {
     },
   };
 
-  // Como o Prisma devolve uma avaliação: o autor vem na relação "avaliacao_produto"
   const autor = { id: 2, nome: 'Ana', username: 'ana', foto_perfil_url: null };
   const doBanco = {
     id: 1,

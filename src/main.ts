@@ -18,7 +18,6 @@ async function bootstrap() {
       transform: true,
     }),
   );
-  // Mantém o frontend configurado e as origens locais/extras suportadas pela dev.
   const origensExtras = [
     process.env.FRONTEND_URL,
     ...(process.env.CORS_ORIGINS ?? '').split(','),

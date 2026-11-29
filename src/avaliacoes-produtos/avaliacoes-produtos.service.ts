@@ -62,7 +62,7 @@ export class AvaliacoesProdutosService {
         produto_id: filtros.produto_id,
         usuario_id: filtros.usuario_id,
       },
-      include: AUTOR,
+      include: { ...AUTOR, produto: { select: { id: true, nome: true } } },
       orderBy: { createdAt: 'desc' },
     });
     return avaliacoes.map(comAutor);

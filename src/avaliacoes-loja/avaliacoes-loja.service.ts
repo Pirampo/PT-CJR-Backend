@@ -56,7 +56,7 @@ export class AvaliacoesLojaService {
         loja_id: filtros.loja_id,
         usuario_id: filtros.usuario_id,
       },
-      include: { usuario: AUTOR },
+      include: { usuario: AUTOR, lojas: { select: { id: true, nome: true } } },
       orderBy: { createdAt: 'desc' },
     });
     return avaliacoes.map(comAutor);
